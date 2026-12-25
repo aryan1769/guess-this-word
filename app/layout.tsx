@@ -2,6 +2,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export const metadata: Metadata = {
   title: "GuessThisWord.com | Guess the Word",
@@ -39,6 +40,7 @@ export default function RootLayout({
       <body>
         <SiteHeader />
         <div className="min-h-screen pt-[76px]">{children}</div>
+        <SpeedInsights />
       </body>
     </html>
   );
