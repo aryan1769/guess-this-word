@@ -10,6 +10,13 @@ import words from "an-array-of-english-words";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient as createServerClient } from "@/lib/supabase/server";
 
+import {
+  getRandomPracticeWord,
+  getWordEntry,
+} from "@/lib/game/word-data-utils";
+
+import type { WordDifficulty } from "@/lib/game/word-data";
+
 const WORD_LENGTH = 5;
 const MAX_GUESSES = 6;
 
@@ -35,12 +42,17 @@ const ANSWERS = [
 type GameToken = {
   answer: string;
   mode: "daily" | "practice";
+  difficulty?: WordDifficulty;
   attempts: number;
   guesses: string[];
   date: string;
   sessionId?: string;
   userId?: string;
 };
+
+function isWordDifficulty(value: unknown): value is WordDifficulty {
+  return value === "easy" || value === "medium" || value === "hard";
+}
 
 function getEncryptionKey() {
   const secret = process.env.GAME_SECRET;
@@ -94,6 +106,7 @@ function getToday() {
 
 function getDailyAnswer() {
   const today = getToday();
+
   const dayNumber = Math.floor(
     new Date(`${today}T00:00:00Z`).getTime() / 86400000
   );
@@ -173,11 +186,13 @@ function buildToken(
   mode: "daily" | "practice",
   guesses: string[],
   sessionId?: string,
-  userId?: string
+  userId?: string,
+  difficulty?: WordDifficulty
 ): GameToken {
   return {
     answer,
     mode,
+    ...(mode === "practice" && difficulty ? { difficulty } : {}),
     attempts: guesses.length,
     guesses,
     date: getToday(),
@@ -191,16 +206,30 @@ function makeStartResponse(
   status: "active" | "won" | "lost"
 ) {
   const feedbacks = getFeedbackHistory(game.guesses, game.answer);
+  const entry = getWordEntry(game.answer);
+
+  let clue: string | undefined;
+
+  if (game.mode === "practice" && status === "active") {
+    if (game.difficulty === "medium") {
+      clue = entry?.meaning;
+    } else if (game.difficulty === "hard") {
+      clue = entry?.hint;
+    }
+  }
 
   return NextResponse.json({
     token: encrypt(game),
     mode: game.mode,
+    difficulty: game.difficulty,
+    clue,
     guesses: game.guesses,
     feedbacks,
     gameOver: status !== "active",
     won: status === "won",
     lost: status === "lost",
     answer: status === "active" ? undefined : game.answer,
+    learning: status !== "active" ? entry : undefined,
   });
 }
 
@@ -241,6 +270,11 @@ export async function POST(request: Request) {
     // START GAME
     if (body.action === "start") {
       const mode = body.mode === "daily" ? "daily" : "practice";
+
+      const difficulty: WordDifficulty = isWordDifficulty(body.difficulty)
+        ? body.difficulty
+        : "easy";
+
       const today = getToday();
 
       const user = await getAuthenticatedUser();
@@ -250,9 +284,16 @@ export async function POST(request: Request) {
         const answer =
           mode === "daily"
             ? getDailyAnswer()
-            : ANSWERS[Math.floor(Math.random() * ANSWERS.length)];
+            : getRandomPracticeWord(difficulty).word;
 
-        const game = buildToken(answer, mode, []);
+        const game = buildToken(
+          answer,
+          mode,
+          [],
+          undefined,
+          undefined,
+          mode === "practice" ? difficulty : undefined
+        );
 
         return makeStartResponse(game, "active");
       }
@@ -290,7 +331,7 @@ export async function POST(request: Request) {
       const answer =
         mode === "daily"
           ? getDailyAnswer()
-          : ANSWERS[Math.floor(Math.random() * ANSWERS.length)];
+          : getRandomPracticeWord(difficulty).word;
 
       const { data: newGame, error: insertError } = await admin
         .from("game_sessions")
@@ -339,7 +380,8 @@ export async function POST(request: Request) {
         mode,
         newGame.guesses || [],
         newGame.id,
-        user.id
+        user.id,
+        mode === "practice" ? difficulty : undefined
       );
 
       return makeStartResponse(game, newGame.status);
@@ -356,9 +398,17 @@ export async function POST(request: Request) {
 
       const game = decrypt(body.token);
 
+      const validAnswer =
+        game.mode === "daily"
+          ? ANSWERS.includes(game.answer)
+          : game.difficulty
+            ? isWordDifficulty(game.difficulty) &&
+              getWordEntry(game.answer)?.difficulty === game.difficulty
+            : ANSWERS.includes(game.answer);
+
       if (
         typeof game.answer !== "string" ||
-        !ANSWERS.includes(game.answer) ||
+        !validAnswer ||
         !Array.isArray(game.guesses) ||
         !Number.isInteger(game.attempts) ||
         game.attempts !== game.guesses.length ||
@@ -468,8 +518,11 @@ export async function POST(request: Request) {
         game.mode,
         nextGuesses,
         game.sessionId,
-        game.userId
+        game.userId,
+        game.difficulty
       );
+
+      const entry = getWordEntry(game.answer);
 
       const totalMs = performance.now() - requestStarted;
 
@@ -480,6 +533,8 @@ export async function POST(request: Request) {
           won,
           lost,
           answer: won || lost ? game.answer : undefined,
+          learning: won || lost ? entry : undefined,
+          difficulty: game.difficulty,
           attempts: nextGuesses.length,
         },
         {

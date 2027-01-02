@@ -10,6 +10,16 @@ const KEYBOARD_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
 
 type TileStatus = "correct" | "present" | "absent" | "empty";
 export type GameMode = "daily" | "practice";
+type WordDifficulty = "easy" | "medium" | "hard";
+
+type LearningEntry = {
+  word: string;
+  difficulty: WordDifficulty;
+  meaning: string;
+  example: string;
+  partOfSpeech: string;
+  hint: string;
+};
 
 type WordGameProps = {
   mode: GameMode;
@@ -27,17 +37,31 @@ export default function WordGame({ mode }: WordGameProps) {
   const [shakeNonce, setShakeNonce] = useState(0);
   const [celebrating, setCelebrating] = useState(false);
 
+  const [difficulty, setDifficulty] = useState<WordDifficulty>("easy");
+  const [clue, setClue] = useState("");
+  const [learning, setLearning] = useState<LearningEntry | null>(null);
+
   // Close the invalid-word popup automatically after a short moment.
   useEffect(() => {
     if (!invalidWordOpen) return;
-    const timeout = window.setTimeout(() => setInvalidWordOpen(false), 2300);
+
+    const timeout = window.setTimeout(
+      () => setInvalidWordOpen(false),
+      2300
+    );
+
     return () => window.clearTimeout(timeout);
   }, [invalidWordOpen, shakeNonce]);
 
   // Keep the win celebration brief and avoid leaving confetti on screen.
   useEffect(() => {
     if (!celebrating) return;
-    const timeout = window.setTimeout(() => setCelebrating(false), 4200);
+
+    const timeout = window.setTimeout(
+      () => setCelebrating(false),
+      4200
+    );
+
     return () => window.clearTimeout(timeout);
   }, [celebrating]);
 
@@ -47,12 +71,21 @@ export default function WordGame({ mode }: WordGameProps) {
     setCurrentGuess("");
     setInvalidWordOpen(false);
     setCelebrating(false);
+    setLearning(null);
+    setClue("");
+    setGameOver(false);
+    setGuesses([]);
+    setFeedbacks([]);
 
     try {
       const response = await fetch("/api/game", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "start", mode }),
+        body: JSON.stringify({
+          action: "start",
+          mode,
+          difficulty,
+        }),
       });
 
       const data = await response.json();
@@ -65,6 +98,8 @@ export default function WordGame({ mode }: WordGameProps) {
       setGuesses(Array.isArray(data.guesses) ? data.guesses : []);
       setFeedbacks(Array.isArray(data.feedbacks) ? data.feedbacks : []);
       setGameOver(Boolean(data.gameOver));
+      setClue(typeof data.clue === "string" ? data.clue : "");
+      setLearning(data.learning ?? null);
 
       if (data.won) {
         setMessage(
@@ -80,7 +115,7 @@ export default function WordGame({ mode }: WordGameProps) {
         setMessage(
           mode === "daily"
             ? "Today's puzzle is ready. Good luck!"
-            : "Practice game started. Good luck!"
+            : `${difficulty.toUpperCase()} practice started. Good luck!`
         );
       }
     } catch (error) {
@@ -89,7 +124,7 @@ export default function WordGame({ mode }: WordGameProps) {
     } finally {
       setLoading(false);
     }
-  }, [mode]);
+  }, [mode, difficulty]);
 
   useEffect(() => {
     void startGame();
@@ -108,6 +143,9 @@ export default function WordGame({ mode }: WordGameProps) {
       return;
     }
 
+    // Preserve the submitted word while the request is processing.
+    const submittedGuess = currentGuess;
+
     setLoading(true);
 
     try {
@@ -117,14 +155,16 @@ export default function WordGame({ mode }: WordGameProps) {
         body: JSON.stringify({
           action: "guess",
           token,
-          guess: currentGuess,
+          guess: submittedGuess,
         }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        // The API rejects words that are not in its dictionary.
+        // Clear the rejected word so it cannot be submitted again.
+        setCurrentGuess("");
+
         setShakeNonce((value) => value + 1);
         setInvalidWordOpen(true);
         setMessage(data.message || "That word is not in the dictionary.");
@@ -132,13 +172,15 @@ export default function WordGame({ mode }: WordGameProps) {
       }
 
       setToken(data.token);
-      setGuesses((previous) => [...previous, currentGuess]);
+      setGuesses((previous) => [...previous, submittedGuess]);
       setFeedbacks((previous) => [...previous, data.feedback]);
       setCurrentGuess("");
 
       if (data.won) {
         setGameOver(true);
         setCelebrating(true);
+        setLearning(data.learning ?? null);
+
         setMessage(
           mode === "daily"
             ? "Amazing! You found today's word!"
@@ -146,6 +188,7 @@ export default function WordGame({ mode }: WordGameProps) {
         );
       } else if (data.lost) {
         setGameOver(true);
+        setLearning(data.learning ?? null);
         setMessage(`Game over! The word was ${data.answer}.`);
       } else {
         setMessage("Good guess. Keep going!");
@@ -160,21 +203,34 @@ export default function WordGame({ mode }: WordGameProps) {
 
   const handleKey = useCallback(
     (key: string) => {
-      // Any keyboard action dismisses the invalid-word notice immediately.
-      setInvalidWordOpen(false);
       if (gameOver || loading) return;
 
+      // Dismiss the invalid-word popup when the player starts again.
+      if (invalidWordOpen) {
+        setInvalidWordOpen(false);
+      }
+
       if (key === "ENTER") {
+        if (currentGuess.length !== WORD_LENGTH) return;
         void submitGuess();
       } else if (key === "BACKSPACE") {
         setCurrentGuess((value) => value.slice(0, -1));
         setMessage("");
-      } else if (/^[A-Z]$/.test(key) && currentGuess.length < WORD_LENGTH) {
+      } else if (
+        /^[A-Z]$/.test(key) &&
+        currentGuess.length < WORD_LENGTH
+      ) {
         setCurrentGuess((value) => value + key);
         setMessage("");
       }
     },
-    [currentGuess.length, gameOver, loading, submitGuess]
+    [
+      currentGuess.length,
+      gameOver,
+      invalidWordOpen,
+      loading,
+      submitGuess,
+    ]
   );
 
   useEffect(() => {
@@ -198,6 +254,7 @@ export default function WordGame({ mode }: WordGameProps) {
         event.preventDefault();
         handleKey("ENTER");
       } else if (key === "BACKSPACE") {
+        event.preventDefault();
         handleKey("BACKSPACE");
       } else if (/^[A-Z]$/.test(key)) {
         handleKey(key);
@@ -205,6 +262,7 @@ export default function WordGame({ mode }: WordGameProps) {
     }
 
     window.addEventListener("keydown", onKeyDown);
+
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleKey]);
 
@@ -251,12 +309,20 @@ export default function WordGame({ mode }: WordGameProps) {
             aria-modal="true"
             aria-labelledby="invalid-word-title"
           >
-            <div className="word-feedback-icon" aria-hidden="true">✕</div>
-            <p className="word-feedback-eyebrow">NICE TRY — ONE MORE GO</p>
+            <div className="word-feedback-icon" aria-hidden="true">
+              ✕
+            </div>
+
+            <p className="word-feedback-eyebrow">
+              NICE TRY — ONE MORE GO
+            </p>
+
             <h2 id="invalid-word-title">WORD NOT FOUND!</h2>
+
             <p className="word-feedback-copy">
               That word isn't in our dictionary. Try another five-letter word.
             </p>
+
             <button
               type="button"
               className="word-feedback-button"
@@ -275,6 +341,7 @@ export default function WordGame({ mode }: WordGameProps) {
             <strong>YOU GOT IT!</strong>
             <span>BRILLIANT GUESS!</span>
           </div>
+
           {Array.from({ length: 76 }).map((_, index) => (
             <span
               className="win-confetti-piece"
@@ -285,7 +352,12 @@ export default function WordGame({ mode }: WordGameProps) {
                 animationDuration: `${2.6 + (index % 8) * 0.22}s`,
                 transform: `rotate(${(index * 53) % 360}deg)`,
                 backgroundColor: [
-                  "#55e84f", "#f2d51d", "#55c7ff", "#ff6b9a", "#b58cff", "#ffffff"
+                  "#55e84f",
+                  "#f2d51d",
+                  "#55c7ff",
+                  "#ff6b9a",
+                  "#b58cff",
+                  "#ffffff",
                 ][index % 6],
                 width: `${7 + (index % 5) * 2}px`,
                 height: `${10 + (index % 6) * 2}px`,
@@ -315,19 +387,74 @@ export default function WordGame({ mode }: WordGameProps) {
         </div>
 
         <div className="game-board">
+          {mode === "practice" && (
+            <div className="difficulty-selector">
+              <p className="difficulty-selector-label">
+                CHOOSE YOUR DIFFICULTY
+              </p>
+
+              <div
+                className="difficulty-options"
+                role="group"
+                aria-label="Practice difficulty"
+              >
+                {(["easy", "medium", "hard"] as const).map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    className={`difficulty-option ${
+                      difficulty === level ? "active" : ""
+                    }`}
+                    onClick={() => setDifficulty(level)}
+                    disabled={loading || (difficulty === level && !gameOver)}
+                    aria-pressed={difficulty === level}
+                  >
+                    {level.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+
+              <p className="difficulty-description">
+                {difficulty === "easy" &&
+                  "No clues. Test your vocabulary and guessing strategy."}
+                {difficulty === "medium" &&
+                  "You'll receive the definition before you start."}
+                {difficulty === "hard" &&
+                  "You'll receive a short hint. The rest is up to you."}
+              </p>
+            </div>
+          )}
+
           <div className="board-top">
             <span>
-              {mode === "daily" ? "DAILY GAME · LIVE" : "PRACTICE GAME"}
+              {mode === "daily"
+                ? "DAILY GAME · LIVE"
+                : `${difficulty.toUpperCase()} PRACTICE`}
             </span>
+
             <span>
               {guesses.length}/{MAX_GUESSES} GUESSES
             </span>
           </div>
 
-          <div className="guess-grid" aria-label="Six rows of five letter tiles">
+          {mode === "practice" && clue && !gameOver && (
+            <div className="practice-clue">
+              <span className="section-label">
+                {difficulty === "medium" ? "WORD DEFINITION" : "YOUR HINT"}
+              </span>
+              <p>{clue}</p>
+            </div>
+          )}
+
+          <div
+            className="guess-grid"
+            aria-label="Six rows of five letter tiles"
+          >
             {Array.from({ length: MAX_GUESSES }).map((_, row) => {
               const guess =
-                guesses[row] || (row === guesses.length ? currentGuess : "");
+                guesses[row] ||
+                (row === guesses.length ? currentGuess : "");
+
               const feedback = feedbacks[row] || [];
 
               return (
@@ -380,7 +507,9 @@ export default function WordGame({ mode }: WordGameProps) {
                 {row.split("").map((letter) => (
                   <button
                     key={letter}
-                    className={`keyboard-key ${keyboardStatuses[letter] || ""}`}
+                    className={`keyboard-key ${
+                      keyboardStatuses[letter] || ""
+                    }`}
                     onClick={() => handleKey(letter)}
                     disabled={loading || gameOver}
                     type="button"
@@ -404,6 +533,31 @@ export default function WordGame({ mode }: WordGameProps) {
             ))}
           </div>
 
+          {gameOver && learning && (
+            <div className="learning-card">
+              <span className="section-label">
+                EXPAND YOUR VOCABULARY
+              </span>
+
+              <h2>{learning.word}</h2>
+
+              <span className="learning-part-of-speech">
+                {learning.partOfSpeech}
+              </span>
+
+              <p className="learning-meaning">{learning.meaning}</p>
+
+              <div className="learning-example">
+                <strong>EXAMPLE</strong>
+                <p>"{learning.example}"</p>
+              </div>
+
+              <span className="learning-difficulty">
+                {learning.difficulty.toUpperCase()} WORD
+              </span>
+            </div>
+          )}
+
           {gameOver && mode === "practice" && (
             <button
               className="primary-button restart-button"
@@ -411,7 +565,7 @@ export default function WordGame({ mode }: WordGameProps) {
               disabled={loading}
               type="button"
             >
-              Play another practice game ↻
+              Play another {difficulty} practice game ↻
             </button>
           )}
         </div>
@@ -421,10 +575,12 @@ export default function WordGame({ mode }: WordGameProps) {
             <i className="legend-correct" />
             Correct position
           </span>
+
           <span>
             <i className="legend-present" />
             Wrong position
           </span>
+
           <span>
             <i className="legend-absent" />
             Not in word

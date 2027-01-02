@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap");
 @import "tailwindcss";
 
 :root {
@@ -31,7 +32,7 @@ body {
   background:
     radial-gradient(ellipse at 50% 0%, #182337 0%, transparent 60%),
     #080d17;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Poppins", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -1503,3 +1504,506 @@ body {
   .win-celebration-message,
   .win-confetti-piece { animation: none !important; }
 }
+
+/* =========================================
+   GTW — PREMIUM GAME BOARD & KEYBOARD
+   ========================================= */
+
+.game-section {
+  padding-top: 82px;
+  padding-bottom: 76px;
+}
+
+.game-heading {
+  margin-bottom: 36px;
+}
+
+.game-heading h2 {
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+.game-heading p {
+  color: #aebbd0;
+  line-height: 1.7;
+}
+
+.game-board {
+  width: min(500px, 100%);
+  padding: 30px clamp(14px, 3vw, 28px);
+  border: 1px solid rgba(125, 157, 194, 0.28);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(85, 232, 79, 0.07), transparent 55%),
+    linear-gradient(145deg, #172438 0%, #101a2a 55%, #0c1523 100%);
+  box-shadow:
+    0 24px 65px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+.board-top {
+  color: #c4cede;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.guess-grid {
+  gap: 9px;
+  margin-top: 30px;
+  margin-bottom: 20px;
+}
+
+.guess-row {
+  gap: 9px;
+}
+
+.guess-tile {
+  width: clamp(42px, 10.5vw, 56px);
+  height: clamp(42px, 10.5vw, 56px);
+  border: 1px solid #3c5069;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #172438, #111c2c);
+  color: #f8fbff;
+  font-size: clamp(19px, 4vw, 24px);
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  transition: background 160ms ease, border-color 160ms ease,
+    transform 160ms ease, box-shadow 160ms ease;
+}
+
+.guess-tile.filled {
+  border-color: #8ca4bd;
+  background: linear-gradient(145deg, #263b53, #1b2b40);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.guess-tile.correct {
+  border-color: #70ff78;
+  background: linear-gradient(145deg, #20b84d, #087b35);
+  color: #fff;
+  box-shadow: 0 0 15px rgba(85, 232, 79, 0.15);
+}
+
+.guess-tile.present {
+  border-color: #ffe36a;
+  background: linear-gradient(145deg, #c6a52a, #90700e);
+  color: #fff;
+  box-shadow: 0 0 13px rgba(242, 213, 29, 0.12);
+}
+
+.guess-tile.absent {
+  border-color: #46556a;
+  background: linear-gradient(145deg, #3b4a5e, #293648);
+  color: #c4ccda;
+}
+
+.game-message {
+  color: #a9f58c;
+  font-weight: 600;
+  line-height: 1.6;
+  min-height: 32px;
+}
+
+/* Premium keyboard */
+
+.game-keyboard {
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.keyboard-row {
+  gap: clamp(3px, 0.7vw, 6px);
+}
+
+.keyboard-key {
+  flex: 0 1 42px;
+  width: clamp(21px, 7vw, 42px);
+  height: 47px;
+  padding: 0;
+  border: 1px solid #435773;
+  border-bottom: 3px solid #26374e;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #354a65, #26384f);
+  color: #f7faff;
+  font-size: clamp(9px, 1vw, 12px);
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+  transition: transform 120ms ease, background 120ms ease,
+    border-color 120ms ease, box-shadow 120ms ease;
+  cursor: pointer;
+}
+
+.keyboard-key:hover {
+  background: linear-gradient(180deg, #435d7b, #304660);
+  border-color: #6d88a6;
+  transform: translateY(-2px);
+}
+
+.keyboard-key:active {
+  transform: translateY(1px);
+  border-bottom-width: 1px;
+}
+
+.keyboard-key.correct {
+  border-color: #70ff78;
+  border-bottom-color: #087b35;
+  background: linear-gradient(180deg, #20b84d, #087b35);
+  color: #fff;
+}
+
+.keyboard-key.present {
+  border-color: #ffe36a;
+  border-bottom-color: #80620b;
+  background: linear-gradient(180deg, #c6a52a, #90700e);
+  color: #fff;
+}
+
+.keyboard-key.absent {
+  border-color: #3d4a5c;
+  border-bottom-color: #202b3a;
+  background: linear-gradient(180deg, #354255, #253144);
+  color: #9eabba;
+}
+
+.keyboard-key.special-key {
+  flex: 0 1 60px;
+  width: clamp(36px, 11vw, 60px);
+  border-color: #526982;
+  border-bottom-color: #26374e;
+  background: linear-gradient(180deg, #405773, #2a3e58);
+  color: #fff;
+  font-size: clamp(8px, 0.9vw, 10px);
+}
+
+.keyboard-row .special-key:first-child {
+  border-color: #76f477;
+  border-bottom-color: #087b35;
+  background: linear-gradient(180deg, #36c95b, #13883a);
+}
+
+.keyboard-row .special-key:last-child {
+  border-color: #526982;
+  border-bottom-color: #26374e;
+  background: linear-gradient(180deg, #405773, #2a3e58);
+}
+
+/* Mobile adjustments */
+
+@media (max-width: 700px) {
+  .game-section {
+    padding-top: 58px;
+    padding-bottom: 55px;
+  }
+
+  .game-board {
+    padding: 23px 12px;
+    border-radius: 16px;
+  }
+
+  .guess-grid {
+    gap: 7px;
+    margin-top: 24px;
+  }
+
+  .guess-row {
+    gap: 7px;
+  }
+
+  .game-keyboard {
+    gap: 8px;
+  }
+
+  .keyboard-key {
+    height: 42px;
+    border-radius: 7px;
+  }
+}
+
+@media (max-width: 380px) {
+  .game-board {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .keyboard-row {
+    gap: 3px;
+  }
+
+  .keyboard-key {
+    height: 38px;
+  }
+
+  .game-keyboard {
+    gap: 7px;
+  }
+}
+
+/* =========================================
+   GTW — PRACTICE DIFFICULTY & LEARNING UI
+   ========================================= */
+
+.difficulty-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin: 0 0 25px;
+  padding: 19px;
+  border: 1px solid rgba(129, 157, 190, 0.24);
+  border-radius: 15px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(85, 232, 79, 0.075), transparent 72%),
+    rgba(8, 16, 29, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.difficulty-selector-label {
+  margin: 0;
+  color: #eaf0f8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-align: center;
+}
+
+.difficulty-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  width: 100%;
+}
+
+.difficulty-option {
+  min-width: 0;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 6px;
+  border: 1px solid #3c5069;
+  border-radius: 11px;
+  background: linear-gradient(150deg, #202e42, #172438);
+  color: #e8edf5;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 1px;
+  line-height: 1.25;
+  transition: border-color 160ms ease, background 160ms ease,
+    color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.difficulty-option::after {
+  color: #aebbd0;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.difficulty-option:nth-child(1)::after { content: "No clues"; }
+.difficulty-option:nth-child(2)::after { content: "Definition"; }
+.difficulty-option:nth-child(3)::after { content: "Short hint"; }
+
+.difficulty-option:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(130, 255, 104, 0.7);
+  background: linear-gradient(150deg, #293b50, #1b2b40);
+}
+
+.difficulty-option.active {
+  border-color: #75f56a;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(130, 255, 104, 0.2), transparent 75%),
+    linear-gradient(150deg, #203b35, #172c2b);
+  color: #9aff87;
+  box-shadow: 0 0 0 1px rgba(85, 232, 79, 0.16),
+    0 0 20px rgba(85, 232, 79, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.difficulty-option.active::after {
+  color: #c2efba;
+}
+
+.difficulty-option:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.difficulty-description {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(129, 157, 190, 0.075);
+  color: #c2ccda;
+  font-size: 11px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.practice-clue {
+  margin: 20px 0 23px;
+  padding: 15px 16px;
+  border: 1px solid rgba(242, 213, 29, 0.3);
+  border-left: 3px solid var(--yellow);
+  border-radius: 10px;
+  background: linear-gradient(110deg, rgba(242, 213, 29, 0.09), rgba(242, 213, 29, 0.025));
+}
+
+.practice-clue .section-label {
+  color: #f2d96a;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.practice-clue p {
+  margin: 7px 0 0;
+  color: #f2f4f8;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.65;
+}
+
+.learning-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 24px 0 4px;
+  padding: 20px;
+  border: 1px solid rgba(85, 232, 79, 0.34);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(85, 232, 79, 0.11), transparent 55%),
+    linear-gradient(145deg, #172b2b, #111e2a 70%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+.learning-card h2 {
+  margin: 0;
+  color: #f7fbf6;
+  font-size: 27px;
+  font-weight: 850;
+  letter-spacing: 1px;
+  line-height: 1.15;
+}
+
+.learning-part-of-speech {
+  display: inline-flex;
+  padding: 4px 9px;
+  border: 1px solid rgba(130, 255, 104, 0.25);
+  border-radius: 999px;
+  background: rgba(85, 232, 79, 0.09);
+  color: #a5ef98;
+  font-size: 10px;
+  font-style: italic;
+}
+
+.learning-meaning {
+  margin: 0;
+  color: #e1e8e3;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.learning-example {
+  width: 100%;
+  margin-top: 3px;
+  padding: 12px 13px;
+  border-radius: 9px;
+  background: rgba(5, 12, 20, 0.38);
+}
+
+.learning-example strong {
+  color: var(--green);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.learning-example p {
+  margin: 6px 0 0;
+  color: #c4cfda;
+  font-size: 11px;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.learning-difficulty {
+  align-self: flex-end;
+  color: #9fb0c2;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.restart-button {
+  width: 100%;
+  margin-top: 17px;
+}
+
+@media (max-width: 700px) {
+  .difficulty-selector {
+    gap: 11px;
+    margin-bottom: 21px;
+    padding: 14px 11px;
+    border-radius: 12px;
+  }
+
+  .difficulty-selector-label {
+    font-size: 10px;
+    letter-spacing: 1.2px;
+  }
+
+  .difficulty-options {
+    gap: 7px;
+  }
+
+  .difficulty-option {
+    min-height: 69px;
+    padding: 9px 3px;
+    font-size: 10px;
+  }
+
+  .difficulty-option::after {
+    font-size: 8px;
+  }
+
+  .difficulty-description {
+    min-height: 42px;
+    padding: 8px 9px;
+    font-size: 10px;
+  }
+
+  .practice-clue {
+    margin: 16px 0 19px;
+    padding: 12px;
+  }
+
+  .learning-card {
+    margin-top: 20px;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .difficulty-option {
+    min-height: 64px;
+    font-size: 9px;
+  }
+
+  .difficulty-option::after {
+    font-size: 7px;
+  }
+
+  .difficulty-selector {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+}
+
