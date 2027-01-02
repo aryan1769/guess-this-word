@@ -87,6 +87,7 @@ function SiteHeaderContent() {
     { label: "Play", href: "/daily", highlight: true },
     { label: "Practice", href: "/practice" },
     { label: "Challenges", href: "/challenges" },
+    { label: "Friends", href: "/friends" },
     { label: "Leaderboard", href: "/leaderboard" },
     { label: "Word Rush", href: "/word-rush" },
   ];
@@ -123,7 +124,8 @@ function SiteHeaderContent() {
                 link.highlight
                   ? "rounded-full bg-gradient-to-b from-[#82ff68] to-[#38d943] px-5 py-2.5 text-xs font-extrabold text-[#07140b] shadow-md shadow-green-500/10 transition hover:brightness-110"
                   : `whitespace-nowrap text-xs font-semibold transition hover:text-[#82ff68] ${
-                      pathname === link.href
+                      pathname === link.href ||
+                      pathname.startsWith(`${link.href}/`)
                         ? "text-[#82ff68]"
                         : "text-[#e3e6ec]"
                     }`
@@ -205,7 +207,8 @@ function SiteHeaderContent() {
               href={link.href}
               onClick={closeMenu}
               className={`block border-b border-white/5 py-3 text-sm font-semibold transition hover:text-[#82ff68] ${
-                pathname === link.href
+                pathname === link.href ||
+                pathname.startsWith(`${link.href}/`)
                   ? "text-[#82ff68]"
                   : "text-[#e3e6ec]"
               }`}
@@ -259,6 +262,7 @@ function SiteHeaderContent() {
     </header>
   );
 }
+
 export default function SiteHeader() {
   return (
     <Suspense

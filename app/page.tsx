@@ -55,6 +55,16 @@ export default function Home() {
               <strong>Challenges</strong>
               <span>Create and share puzzles</span>
             </Link>
+
+            <Link href="/friends" className="hero-feature">
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <circle cx="12" cy="10" r="5" />
+                <path d="M3 27v-3a9 9 0 0 1 18 0v3H3Z" />
+                <path d="M22 5a5 5 0 0 1 0 10M25 19a8 8 0 0 1 4 7v1h-5" />
+              </svg>
+              <strong>Friends</strong>
+              <span>Connect, compete and compare scores</span>
+            </Link>
           </div>
 
           <div className="hero-wave hero-wave-back" />
