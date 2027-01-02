@@ -490,6 +490,66 @@ export default function WordGame({ mode }: WordGameProps) {
             {loading ? "Please wait..." : message}
           </div>
 
+          <div className="mx-auto mb-4 w-full max-w-[420px] md:hidden">
+            <label
+              htmlFor="mobile-word-guess"
+              className="mb-2 block text-center text-xs font-bold tracking-[0.16em] text-[#a9b1c0]"
+            >
+              TYPE YOUR GUESS
+            </label>
+
+            <div className="flex gap-2">
+              <input
+                id="mobile-word-guess"
+                type="text"
+                value={currentGuess}
+                onChange={(event) => {
+                  const nextGuess = event.target.value
+                    .toUpperCase()
+                    .replace(/[^A-Z]/g, "")
+                    .slice(0, WORD_LENGTH);
+
+                  setCurrentGuess(nextGuess);
+                  setMessage("");
+
+                  if (invalidWordOpen) {
+                    setInvalidWordOpen(false);
+                  }
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    void submitGuess();
+                  }
+                }}
+                maxLength={WORD_LENGTH}
+                inputMode="text"
+                enterKeyHint="go"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                autoComplete="off"
+                spellCheck={false}
+                disabled={loading || gameOver}
+                placeholder="ENTER 5 LETTERS"
+                aria-label="Type your five-letter guess"
+                className="min-w-0 flex-1 rounded-xl border border-[#344456] bg-[#101a29] px-4 py-3 text-center text-lg font-extrabold uppercase tracking-[0.3em] text-white outline-none placeholder:text-sm placeholder:tracking-[0.12em] placeholder:text-[#718096] focus:border-[#55e84f] focus:ring-2 focus:ring-[#55e84f]/20 disabled:opacity-50"
+              />
+
+              <button
+                type="button"
+                onClick={() => void submitGuess()}
+                disabled={loading || gameOver || currentGuess.length !== WORD_LENGTH}
+                className="rounded-xl bg-gradient-to-b from-[#82ff68] to-[#38d943] px-5 text-sm font-extrabold text-[#07140b] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                GO
+              </button>
+            </div>
+
+            <p className="mt-2 text-center text-[11px] text-[#8793a5]">
+              You can also use the on-screen keyboard below.
+            </p>
+          </div>
+
           <div className="game-keyboard" aria-label="On-screen keyboard">
             {KEYBOARD_ROWS.map((row, index) => (
               <div className="keyboard-row" key={index}>
